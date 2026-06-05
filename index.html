@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced Word Gaming App</title>
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:Arial, sans-serif;
+    }
+
+    body{
+      background:linear-gradient(135deg,#107218,#2da33d);
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      min-height:100vh;
+      padding:20px;
+    }
+
+    .container{
+      width:400px;
+      background:white;
+      color:black;
+      padding:25px;
+      border-radius:20px;
+      text-align:center;
+      box-shadow:0 0 25px rgba(0,0,0,0.4);
+    }
+
+    h1{
+      color:#243b55;
+      margin-bottom:10px;
+    }
+
+    .category{
+      margin-bottom:15px;
+      font-weight:bold;
+      color:#444;
+    }
+
+    .word{
+      font-size:35px;
+      letter-spacing:8px;
+      margin:20px 0;
+      color:#243b55;
+    }
+
+    .info{
+      display:flex;
+      justify-content:space-between;
+      margin:15px 0;
+      font-weight:bold;
+    }
+
+    input{
+      width:80%;
+      padding:12px;
+      border-radius:10px;
+      border:1px solid gray;
+      font-size:18px;
+      text-align:center;
+    }
+
+    button{
+      margin-top:15px;
+      padding:12px 20px;
+      border:none;
+      border-radius:10px;
+      background:#243b55;
+      color:white;
+      cursor:pointer;
+      font-size:16px;
+      transition:0.3s;
+    }
+
+    button:hover{
+      background:#141e30;
+    }
+
+    .message{
+      margin-top:15px;
+      font-weight:bold;
+      min-height:25px;
+    }
+
+    .used-letters{
+      margin-top:15px;
+      color:#555;
+    }
+
+    .game-over{
+      color:red;
+      font-size:20px;
+      margin-top:10px;
+    }
+
+    .win{
+      color:green;
+      font-size:20px;
+      margin-top:10px;
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1>Word Gaming App</h1>
+
+    <div class="category" id="category"></div>
+
+    <div class="word" id="wordDisplay"></div>
+
+    <div class="info">
+      <div>❤️ Lives: <span id="lives">6</span></div>
+      <div>⭐ Score: <span id="score">0</span></div>
+    </div>
+
+    <div class="info">
+      <div>⏳ Time: <span id="timer">30</span>s</div>
+    </div>
+
+    <input type="text" id="guessInput" maxlength="1" placeholder="Enter a letter">
+
+    <br>
+
+    <button onclick="checkGuess()">Guess Letter</button>
+
+    <button onclick="newGame()">New Game</button>
+
+    <div class="message" id="message"></div>
+
+    <div class="used-letters">
+      Used Letters: <span id="usedLetters"></span>
+    </div>
+
+  </div>
+
+  <script>
+
+    const wordCategories = {
+
+      Animals: ["LION", "ELEPHANT", "TIGER", "MONKEY"],
+
+      Countries: ["NIGERIA", "CANADA", "BRAZIL", "INDIA"],
+
+      Technology: ["PYTHON", "JAVASCRIPT", "CODING", "COMPUTER"],
+
+      Sports: ["FOOTBALL", "CRICKET", "TENNIS", "BASKETBALL"]
+    };
+
+    let selectedWord = "";
+    let selectedCategory = "";
+    let displayWord = [];
+    let lives = 6;
+    let score = 0;
+    let usedLetters = [];
+    let timer = 30;
+    let countdown;
+
+    function startGame(){
+
+      const categories = Object.keys(wordCategories);
+
+      selectedCategory =
+        categories[Math.floor(Math.random() * categories.length)];
+
+      const words = wordCategories[selectedCategory];
+
+      selectedWord =
+        words[Math.floor(Math.random() * words.length)];
+
+      displayWord = [];
+
+      for(let i = 0; i < selectedWord.length; i++){
+
+        displayWord.push("_");
+      }
+
+      lives = 6;
+      usedLetters = [];
+      timer = 30;
+
+      document.getElementById("category").innerText =
+        "Category: " + selectedCategory;
+
+      document.getElementById("wordDisplay").innerText =
+        displayWord.join(" ");
+
+      document.getElementById("lives").innerText = lives;
+
+      document.getElementById("score").innerText = score;
+
+      document.getElementById("usedLetters").innerText = "";
+
+      document.getElementById("message").innerText = "";
+
+      startTimer();
+    }
+
+    function startTimer(){
+
+      clearInterval(countdown);
+
+      countdown = setInterval(() => {
+
+        timer--;
+
+        document.getElementById("timer").innerText = timer;
+
+        if(timer <= 0){
+
+          clearInterval(countdown);
+
+          document.getElementById("message").innerHTML =
+            "<div class='game-over'>Time Up! Game Over</div>";
+        }
+
+      },1000);
+    }
+
+    function checkGuess(){
+
+      let input = document.getElementById("guessInput");
+
+      let letter = input.value.toUpperCase();
+
+      if(letter === ""){
+        return;
+      }
+
+      if(usedLetters.includes(letter)){
+
+        document.getElementById("message").innerText =
+          "You already used this letter";
+
+        input.value = "";
+
+        return;
+      }
+
+      usedLetters.push(letter);
+
+      document.getElementById("usedLetters").innerText =
+        usedLetters.join(", ");
+
+      let found = false;
+
+      for(let i = 0; i < selectedWord.length; i++){
+
+        if(selectedWord[i] === letter){
+
+          displayWord[i] = letter;
+
+          found = true;
+
+          score += 10;
+        }
+      }
+
+      if(found){
+
+        document.getElementById("message").innerText =
+          "Correct Guess!";
+      }
+
+      else{
+
+        lives--;
+
+        document.getElementById("message").innerText =
+          "Wrong Guess!";
+
+        document.getElementById("lives").innerText = lives;
+      }
+
+      document.getElementById("wordDisplay").innerText =
+        displayWord.join(" ");
+
+      document.getElementById("score").innerText = score;
+
+      if(!displayWord.includes("_")){
+
+        clearInterval(countdown);
+
+        document.getElementById("message").innerHTML =
+          "<div class='win'>🎉 You Won!</div>";
+      }
+
+      if(lives <= 0){
+
+        clearInterval(countdown);
+
+        document.getElementById("message").innerHTML =
+          "<div class='game-over'>Game Over! Word was: "
+          + selectedWord + "</div>";
+      }
+
+      input.value = "";
+    }
+
+    function newGame(){
+
+      startGame();
+    }
+
+    startGame();
+
+  </script>
+
+</body>
+</html>
